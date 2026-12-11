@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>海丰红场 · 三维建筑艺术展示</title>
 <style>
 *{box-sizing:border-box}
@@ -40,7 +40,60 @@ button.on{background:linear-gradient(135deg,#d8402f,#a32820);border-color:rgba(2
 #loading .t{font:600 34px/1.2 "Noto Serif SC","Songti SC","STSong","SimSun",serif;letter-spacing:.4em;margin-right:-.4em}
 #loading .s{margin-top:12px;font-size:12px;letter-spacing:.34em;color:rgba(255,255,255,.7)}
 #loadmsg{margin-top:26px;font-size:12.5px;letter-spacing:.16em;color:#f3c969}
-@media (max-width:760px){#views{display:none}#hint{display:none}#title h1{font-size:22px}}
+/* ===================== 移动端 / 触屏适配 ===================== */
+#c{touch-action:none;-webkit-tap-highlight-color:transparent}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+@media (max-width:760px){
+  /* 标题：缩小并让出安全区 */
+  #title{left:16px;top:calc(14px + env(safe-area-inset-top,0px))}
+  #title h1{font-size:21px;letter-spacing:.22em}
+  #title h1::after{width:42px;height:1.5px;margin-top:9px}
+  #title p{margin-top:7px;font-size:10px;letter-spacing:.18em}
+
+  /* 视角导航：改为底部横向滑动胶囊条 */
+  #views{left:0;right:0;top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:none;
+    flex-direction:row;gap:8px;padding:2px 14px;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;pointer-events:auto}
+  #views::-webkit-scrollbar{display:none}
+  #views button{flex:0 0 auto;padding:8px 14px;font-size:12px;letter-spacing:.08em;
+    border-radius:999px;border-right-width:1px;white-space:nowrap;
+    background:rgba(14,12,16,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  #views button:hover{padding-left:14px}
+  #views button.on{background:linear-gradient(90deg,rgba(200,58,42,.95),rgba(140,36,28,.8))}
+
+  /* 控制条：通栏、加大触控尺寸 */
+  #bar{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;
+    justify-content:center;gap:6px;padding:6px}
+  #bar button,.seg button{padding:9px 13px;font-size:12px;letter-spacing:.04em;min-height:38px}
+
+  /* 提示：触屏隐藏鼠标操作说明 */
+  #hint{display:none}
+  #tip{bottom:calc(128px + env(safe-area-inset-bottom,0px));font-size:12px;letter-spacing:.14em;
+    padding:6px 14px;max-width:calc(100vw - 40px);white-space:normal;text-align:center}
+
+  #loading .t{font-size:26px;letter-spacing:.3em;margin-right:-.3em}
+  #loading .s{font-size:11px;letter-spacing:.22em}
+  #loadmsg{margin-top:20px;font-size:11.5px}
+}
+
+/* 极窄屏 / 小屏手机 */
+@media (max-width:400px){
+  #title h1{font-size:18px;letter-spacing:.18em}
+  #title p{font-size:9px;letter-spacing:.14em}
+  #bar button,.seg button{padding:8px 10px;font-size:11px}
+  #views button{padding:7px 12px;font-size:11.5px}
+}
+
+/* 横屏矮屏：压缩纵向占用 */
+@media (max-height:480px) and (orientation:landscape){
+  #title{top:10px;left:14px}
+  #title h1{font-size:17px}
+  #title p{display:none}
+  #views{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  #bar{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  #bar button,.seg button{padding:7px 12px;font-size:11.5px;min-height:34px}
+}
 </style>
 </head>
 <body>
@@ -677,6 +730,21 @@ function buildGate(root) {
   // —— "红场"立体字
   const C1 = new Batch(); buildCharacters(C1, 1, ZF + 0.05); C1.build(GT);
   const C2 = new Batch(); buildCharacters(C2, -1, -(ZF + 0.05)); C2.build(GT);
+  // —— 檐下红灯笼：传统形制挂于门洞两侧柱头檐下，前后两面各一对
+  const gateLantern = (cx, cy, cz, sc) => {
+    const topY = 5.02, bodyTop = cy + 0.375 * sc, cordH = Math.max(0.06, topY - bodyTop);
+    B.add(new T.CylinderGeometry(0.012, 0.012, cordH, 5).translate(cx, topY - cordH / 2, cz), M.iron);
+    const body = new T.SphereGeometry(0.3 * sc, 16, 12); body.scale(1, 1.25, 1); body.translate(cx, cy, cz);
+    B.add(body, M.lanternBody);
+    B.add(new T.CylinderGeometry(0.15 * sc, 0.15 * sc, 0.08 * sc, 10).translate(cx, cy + 0.37 * sc, cz), M.lampGold);
+    B.add(new T.CylinderGeometry(0.15 * sc, 0.15 * sc, 0.08 * sc, 10).translate(cx, cy - 0.37 * sc, cz), M.lampGold);
+    B.add(new T.ConeGeometry(0.07 * sc, 0.3 * sc, 6).rotateX(Math.PI).translate(cx, cy - 0.56 * sc, cz), M.goldDeep);
+  };
+  for (const zs of [1, -1]) for (const sx of [-1, 1]) {
+    bx(B, M.lampGold, 0.07, 0.07, 0.62, sx * 3.18, 5.02, zs * 1.3);   // 挑梁
+    bx(B, M.goldPale, 0.1, 0.1, 0.06, sx * 3.18, 5.02, zs * 1.62);    // 梁头装饰
+    gateLantern(sx * 3.18, 4.32, zs * 1.62, 1.0);
+  }
   B.build(GT);
   // 铁艺大门（半开）
   const GBT = new Batch();
@@ -1391,9 +1459,11 @@ function buildAxis(root) {
     const top = new T.SphereGeometry(0.17, 10, 8); top.scale(1, 1.3, 1); top.translate(x, h + 0.5, z); B.add(top, M.lampGlow);
     lampPos.push(V3(x, h - 0.3, z));
   }
-  const lan = new T.InstancedMesh(new T.SphereGeometry(0.26, 14, 10), M.lanternBody, 352);
-  const cap = new T.InstancedMesh(new T.CylinderGeometry(0.13, 0.13, 0.1, 8), M.lampGold, 704);
-  const tass = new T.InstancedMesh(new T.ConeGeometry(0.06, 0.34, 6), M.goldDeep, 352);
+  // 容量须与循环实际写入数量严格一致，否则未初始化的实例矩阵会全部堆在原点（大门正下方）
+  const LAN_N = 176;
+  const lan = new T.InstancedMesh(new T.SphereGeometry(0.26, 14, 10), M.lanternBody, LAN_N);
+  const cap = new T.InstancedMesh(new T.CylinderGeometry(0.13, 0.13, 0.1, 8), M.lampGold, LAN_N * 2);
+  const tass = new T.InstancedMesh(new T.ConeGeometry(0.06, 0.34, 6), M.goldDeep, LAN_N);
   const dm = new T.Object3D(); let li = 0, ci = 0;
   for (const s of [-1, 1]) for (let r = 0; r < 4; r++) for (let i = 0; i < 22; i++) {
     const x = s * (6.3 + r * 0.62), z = 6 + i * 3.55 + (r % 2) * 1.2, y = 5.6 + (r % 2) * 0.55 - (i % 3) * 0.12;
@@ -1404,6 +1474,7 @@ function buildAxis(root) {
     dm.rotation.set(0, 0, 0);
     li++;
   }
+  lan.instanceMatrix.needsUpdate = true; cap.instanceMatrix.needsUpdate = true; tass.instanceMatrix.needsUpdate = true;
   lan.castShadow = false; lan.receiveShadow = false; root.add(lan, cap, tass);
   PICK.push(lan);
   for (const s of [-1, 1]) for (let r = 0; r < 4; r++) {
@@ -1564,6 +1635,7 @@ for (const s of [1, -1]) {
   sl(0xffc978, 55, 30, 0.6, 0, 1.0, s * 9.5, 0, 6.4, s * 0.9);
   sl(0xffd9a0, 34, 26, 0.6, 0, 0.8, s * 12.5, 0, 3.4, s * 0.9);
   pl(0xff9a5a, 9, 14, 0, 3.2, s * 2.2);
+  for (const sx of [-1, 1]) pl(0xff7a3a, 4, 9, sx * 3.18, 4.32, s * 1.62, { decay: 1.8 });
 }
 // —— 灯笼阵 + 灯柱：中轴 3 组暖光
 [[16, 0xff5a2a, 30], [44, 0xff6a34, 36], [72, 0xff5a2a, 30]].forEach(function (a) { pl(a[1], a[2], 44, 0, 6.0, a[0], { decay: 1.5 }); });
@@ -1591,6 +1663,8 @@ for (const s of [-1, 1]) for (let r = 0; r < 4; r++) for (let i = 0; i < 22; i++
 axis.lampPos.forEach(function (p) { halo(p.x, p.y + 0.4, p.z, cW, 1.5); });
 for (const s of [-1, 1]) for (const lx of [8.2, 11.8]) halo(s * lx, 3.2, 0, cW, 1.2);
 for (const s of [1, -1]) { halo(0, 7.93, s * 1.1, cG, 2.2); halo(0, 5.9, s * 1.1, cG, 1.6); for (const sx of [-1, 1]) halo(sx * 8.9, 6.4, s * 1.0, cW, 1.0); }
+// —— 大门檐下红灯笼
+for (const s of [1, -1]) for (const sx of [-1, 1]) halo(sx * 3.18, 4.32, s * 1.62, cL, 0.62);
 for (const s of [-1, 1]) for (let i = 0; i < 9; i++) { halo(-96 + i * 24, 4.6, -22 + s * 15.2, cG, 1.6); halo(-96 + i * 24, 4.2, -22 - s * 15.2, cG, 1.6); }
 halo(0, 6.4, 88, cG, 2.0); halo(0, 4.2, 88, cW, 1.6);
 halo(HGX, 5.0, HGZ + 34, cW, 2.2); halo(HGX, 4.5, HGZ + 17.5, cG, 1.8); halo(HGX, 6.0, HGZ - 12, cG, 2.4); halo(HGX, 11, HGZ - 17, cG, 2.0);
@@ -1732,7 +1806,11 @@ window.addEventListener('keydown', e => {
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false); composer.setSize(w, h);
-  camera.aspect = w / h; camera.fov = w / h < 1 ? 52 : 40; camera.updateProjectionMatrix();
+  const ar = w / h;
+  camera.aspect = ar;
+  // 竖屏（手机）视野放宽，避免建筑被裁切；超宽屏略收
+  camera.fov = ar < 0.62 ? 62 : ar < 1 ? 54 : ar > 2.2 ? 46 : 40;
+  camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
 camera.position.copy(VIEWS.home.pos); controls.target.copy(VIEWS.home.tgt); controls.update();
